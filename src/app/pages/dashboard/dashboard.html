@@ -1,0 +1,65 @@
+<div class="space-y-6 pb-10">
+
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+      <p class="text-sm font-medium text-gray-500 mb-1">Total Balance</p>
+      <h3 class="text-3xl font-bold text-gray-900">{{ totalBalance$ | async | currency:'INR':'symbol':'1.0-0' }}</h3>
+    </div>
+    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+      <p class="text-sm font-medium text-gray-500 mb-1">Total Income</p>
+      <h3 class="text-3xl font-bold text-green-600">{{ totalIncome$ | async | currency:'INR':'symbol':'1.0-0' }}</h3>
+    </div>
+    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+      <p class="text-sm font-medium text-gray-500 mb-1">Total Expenses</p>
+      <h3 class="text-3xl font-bold text-red-600">{{ totalExpense$ | async | currency:'INR':'symbol':'1.0-0' }}</h3>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+      <h3 class="text-lg font-semibold mb-4 text-gray-800">Balance Trend</h3>
+      <div class="h-64 relative block w-full">
+        @if (lineChartData$ | async; as data) {
+          <canvas baseChart
+                  [data]="data"
+                  [options]="lineChartOptions"
+                  type="line">
+          </canvas>
+        }
+      </div>
+    </div>
+
+    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+      <h3 class="text-lg font-semibold mb-4 text-gray-800">Spending Breakdown</h3>
+      <div class="h-64 flex justify-center relative block w-full">
+        @if (doughnutChartData$ | async; as data) {
+          <canvas baseChart
+                  [data]="data"
+                  [options]="doughnutChartOptions"
+                  type="doughnut">
+          </canvas>
+        }
+      </div>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+    <div class="px-6 py-4 border-b border-gray-100"><h3 class="text-lg font-semibold">Recent Transactions</h3></div>
+    <table class="w-full text-left">
+      <thead class="bg-gray-50 text-gray-500 text-sm">
+        <tr><th class="px-6 py-3">Date</th><th class="px-6 py-3">Description</th><th class="px-6 py-3">Amount</th></tr>
+      </thead>
+      <tbody class="divide-y divide-gray-100">
+        @for (txn of transactions$ | async; track txn.id) {
+          <tr>
+            <td class="px-6 py-4 text-sm">{{ txn.date | date }}</td>
+            <td class="px-6 py-4 text-sm font-medium">{{ txn.description }} <span class="text-gray-400 font-normal">({{ txn.category }})</span></td>
+            <td class="px-6 py-4 text-sm font-bold" [class.text-green-600]="txn.type === 'Income'" [class.text-red-600]="txn.type === 'Expense'">
+              {{ txn.type === 'Income' ? '+' : '-' }}{{ txn.amount | currency:'INR' }}
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>
